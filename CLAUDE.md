@@ -30,7 +30,14 @@ Frontend (`cd threadhive-frontend`):
 
 Backend needs a `.env` (copy `.env.example`): `MONGODB_URI`, `PORT`, `JWT_SECRET`, and the AI keys (`GEMINI_API_KEY`/`GEMINI_MODEL` or `OPENAI_API_KEY`/`OPENAI_MODEL`).
 
-**The frontend hardcodes the backend at `http://localhost:5000/api`** (`src/api/axiosInstance.js`), but `server.js` defaults to port **3000** when `PORT` is unset. You must set `PORT=5000` in the backend `.env` (as `.env.example` does) or the frontend cannot reach the API.
+**The frontend reads the backend URL from `VITE_API_URL`** (`src/api/axiosInstance.js`, see `threadhive-frontend/.env.example`) and falls back to `http://localhost:5000/api`. Vite inlines it at build time, so rebuild after changing it (e.g. when pointing at a deployed backend). `server.js` defaults to port **3000** when `PORT` is unset, so set `PORT=5000` in the backend `.env` (as `.env.example` does) or set `VITE_API_URL` to match. The MSW test handlers import `API_BASE_URL` from `axiosInstance.js`, so they always match the app.
+
+## Docker
+
+Each app has its own `Dockerfile` + `.dockerignore` (no docker compose). Build from inside each project directory.
+
+- **Backend** (`threadhive-backend/`): Node 22 alpine, production deps only, runs as `node`, listens on **8080** (`ENV PORT=8080`). The `.env` is excluded from the image; inject env at runtime: `docker run --env-file .env -p 8080:8080 threadhive-backend`. Note `--env-file` overrides `PORT`, so drop `PORT` from the env file used for Docker (or set it to 8080).
+- **Frontend** (`threadhive-frontend/`): multi-stage — Vite build, then `nginx:alpine` serving `dist/` on **3000** via `nginx.conf` (SPA fallback to `index.html` for react-router; long-cache on hashed `/assets`). The API URL is baked in at build time: `docker build --build-arg VITE_API_URL=http://<backend-host>:8080/api -t threadhive-frontend .` (defaults to `http://localhost:8080/api`). Run with `-p 3000:3000`.
 
 ## Backend architecture
 

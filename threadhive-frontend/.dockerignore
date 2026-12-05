@@ -1,0 +1,11 @@
+node_modules
+dist
+coverage
+tests
+npm-debug.log*
+.env
+.env.*
+.git
+.gitignore
+Dockerfile
+.dockerignore
