@@ -46,3 +46,11 @@ Thumbs.db
 
 # Git worktrees created for feature branches
 .worktrees/
+
+my-gl-key.pem
+
+# SSH / TLS private keys
+*.pem
+
+# Local AWS connection details
+.aws_env

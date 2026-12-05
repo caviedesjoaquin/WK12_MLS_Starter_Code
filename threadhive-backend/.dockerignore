@@ -11,3 +11,5 @@ vitest.config.js
 .gitignore
 Dockerfile
 .dockerignore
+.aws_env
+*.pem
