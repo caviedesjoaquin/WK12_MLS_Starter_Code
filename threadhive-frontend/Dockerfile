@@ -1,6 +1,6 @@
 # ThreadHive frontend: build with Vite, serve static files with nginx on port 3000.
-# VITE_API_URL is inlined at build time, so pass the backend URL as a build arg:
-#   docker build --build-arg VITE_API_URL=https://api.example.com/api -t threadhive-frontend .
+# VITE_API_BASE_URL is inlined at build time, so pass the backend URL as a build arg:
+#   docker build --build-arg VITE_API_BASE_URL=https://api.example.com/api -t threadhive-frontend .
 
 # ---- Build stage ----
 FROM node:22-alpine AS build
@@ -12,8 +12,8 @@ RUN npm ci
 
 COPY . .
 
-ARG VITE_API_URL=http://localhost:8080/api
-ENV VITE_API_URL=${VITE_API_URL}
+ARG VITE_API_BASE_URL=http://localhost:8080/api
+ENV VITE_API_BASE_URL=${VITE_API_BASE_URL}
 
 RUN npm run build
 
