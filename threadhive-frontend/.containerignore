@@ -1,0 +1,9 @@
+node_modules
+dist
+tests
+.env
+.env.*
+Containerfile
+.containerignore
+*.log
+coverage

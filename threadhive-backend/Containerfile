@@ -1,0 +1,24 @@
+# ---- ThreadHive backend (Express 5 + MongoDB) -- Podman Containerfile ----
+FROM docker.io/library/node:22-alpine
+
+ENV NODE_ENV=production \
+    PORT=3000
+
+WORKDIR /app
+
+# Install production dependencies first for better layer caching
+COPY package.json package-lock.json ./
+RUN npm ci --omit=dev && npm cache clean --force
+
+# App source only (.containerignore excludes .env, tests, node_modules)
+COPY main.js server.js db.js ./
+COPY src ./src
+
+# Run as the unprivileged user that ships with the node image
+USER node
+
+EXPOSE 3000
+
+# Env vars (MONGODB_URI, JWT_SECRET, GEMINI_*, ...) are injected at runtime
+# with `podman run --env-file`; they are NOT baked into the image.
+CMD ["node", "main.js"]
