@@ -78,3 +78,13 @@ Redux Toolkit + react-router v7 + React Bootstrap.
 ## Project tooling
 
 `.claude/commands/` defines custom slash commands (`/open-pr`, `/plan-feature`, `/spec`). `resources/prompts.md` documents the intended feature workflow: spec-driven, one git worktree per feature branch. `.claude/settings.json` denies reading `threadhive-backend/.env`.
+
+## Vultr Server Deployment
+- **Host:** `claude@apiserver.proveedoradehospitales.com.mx`
+- **SSH Key:** `./vultr-key.pem` (always pass `-i ./vultr-key.pem -o StrictHostKeyChecking=accept-new`)
+- **Privileges:** Passwordless `sudo` is enabled (`sudo apt ...` works non-interactively).
+- **Instructions:**
+  - Do not modify `~/.ssh/config` or install Podman locally on macOS.
+  - Copy project files to `~/app` on the server using `rsync` or `scp` with `-i ./vultr-key.pem`, excluding `*.pem`, `*.pem.pub`, and `.git`.
+  - Run `sudo apt update && sudo apt install -y podman` on the server if Podman is not installed, then build and run the container using `podman`.
+

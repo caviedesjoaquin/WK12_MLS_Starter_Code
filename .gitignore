@@ -46,3 +46,8 @@ Thumbs.db
 
 # Git worktrees created for feature branches
 .worktrees/
+
+# SSH keys (never commit)
+vultr-key.pem
+vultr-key.pem.pub
+*.pem
