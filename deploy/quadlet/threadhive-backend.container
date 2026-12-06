@@ -1,0 +1,21 @@
+[Unit]
+Description=ThreadHive backend (Express API)
+Wants=network-online.target
+After=network-online.target
+# Keep retrying if MongoDB Atlas is briefly unreachable at boot
+StartLimitIntervalSec=0
+
+[Container]
+ContainerName=threadhive-backend
+Image=localhost/threadhive-backend:latest
+PublishPort=3000:3000
+# Secrets live outside the image and outside the repo
+EnvironmentFile=%h/threadhive-backend.env
+
+[Service]
+Restart=always
+RestartSec=5
+TimeoutStartSec=120
+
+[Install]
+WantedBy=default.target

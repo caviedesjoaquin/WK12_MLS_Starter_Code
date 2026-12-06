@@ -1,0 +1,18 @@
+[Unit]
+Description=ThreadHive frontend (nginx)
+Wants=network-online.target
+After=network-online.target
+StartLimitIntervalSec=0
+
+[Container]
+ContainerName=threadhive-frontend
+Image=localhost/threadhive-frontend:latest
+PublishPort=5143:5143
+
+[Service]
+Restart=always
+RestartSec=5
+TimeoutStartSec=120
+
+[Install]
+WantedBy=default.target
