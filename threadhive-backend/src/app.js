@@ -18,6 +18,10 @@ import "./models/Bookmark.js";
 
 const app = express();
 
+// Behind Caddy (one proxy hop): trust X-Forwarded-For so the rate limiter
+// keys on the real client IP instead of the proxy's IP.
+app.set("trust proxy", 1);
+
 // Security middlewares
 app.use(helmet());
 app.use(cors());

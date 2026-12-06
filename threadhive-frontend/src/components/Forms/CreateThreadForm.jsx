@@ -3,7 +3,7 @@ import { useDispatch } from 'react-redux';
 import { createThreadThunk, rephraseTextThunk } from '../../reducers/threadSlice';
 import { fetchSubreddits as fetchSubredditsThunk } from '../../reducers/subredditSlice';
 import { fetchSubreddits, createSubreddit } from '../../services/subredditService';
-import { Form } from 'react-bootstrap';
+import { Form, Alert } from 'react-bootstrap';
 import './CreateThreadForm.css';
 
 export default function CreateThreadForm({ onClose }) {
@@ -16,6 +16,7 @@ export default function CreateThreadForm({ onClose }) {
   const [newSubredditDescription, setNewSubredditDescription] = useState('');
   const [loadingTitle, setLoadingTitle] = useState(false);
   const [loadingContent, setLoadingContent] = useState(false);
+  const [aiError, setAiError] = useState('');
 
   useEffect(() => {
     fetchSubreddits()
@@ -25,6 +26,7 @@ export default function CreateThreadForm({ onClose }) {
 
   const handleRephrase = async (field) => {
     try {
+      setAiError('');
       if (field === 'title') setLoadingTitle(true);
       else setLoadingContent(true);
 
@@ -36,6 +38,7 @@ export default function CreateThreadForm({ onClose }) {
       else setContent(text);
     } catch (err) {
       console.error('Error rephrasing:', err);
+      setAiError(typeof err === 'string' ? err : 'AI rephrase failed. Please try again.');
     } finally {
       if (field === 'title') setLoadingTitle(false);
       else setLoadingContent(false);
@@ -107,6 +110,11 @@ export default function CreateThreadForm({ onClose }) {
     <div className="create-thread-form px-0">
       <h3 className="form-title">✏️ Create New Thread</h3>
       <Form onSubmit={handleSubmit}>
+        {aiError && (
+          <Alert variant="danger" className="py-2" dismissible onClose={() => setAiError('')}>
+            {aiError}
+          </Alert>
+        )}
         {/* Title */}
         <div className="form-group-custom">
           <label className="form-label-custom">Thread Title</label>

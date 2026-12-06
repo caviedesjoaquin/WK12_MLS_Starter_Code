@@ -56,7 +56,7 @@ const aiClient = new GoogleGenAI({
   apiKey: process.env.GEMINI_API_KEY,
 });
 
-const AI_MODEL = process.env.GEMINI_MODEL || 'gemini-2.5-flash';
+const AI_MODEL = process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite';
 
 export const generateAIContent = async (prompt) => {
   const result = await aiClient.models.generateContent({

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useDispatch } from 'react-redux';
 import { upvoteThreadThunk, downvoteThreadThunk, generateSummaryThunk } from '../../reducers/threadSlice';
-import { Card, Button, Row, Col, Stack } from "react-bootstrap";
+import { Card, Button, Row, Col, Stack, Alert } from "react-bootstrap";
 import VoteButtons from '../Shared/VoteButtons';
 import ThreadSummary from './ThreadSummary';
 import BookmarkButton from '../Bookmark/BookmarkButton';
@@ -11,6 +11,7 @@ export default function ThreadCard({ thread, goBack }) {
   const dispatch = useDispatch();
   const [summary, setSummary] = useState('');
   const [loadingSummary, setLoadingSummary] = useState(false);
+  const [summaryError, setSummaryError] = useState('');
 
   if (!thread) return <div>No thread found</div>;
 
@@ -24,13 +25,16 @@ export default function ThreadCard({ thread, goBack }) {
 
   const handleGenerateSummary = async () => {
     setLoadingSummary(true);
+    setSummaryError('');
     try {
       const action = await dispatch(generateSummaryThunk(thread._id));
       if (generateSummaryThunk.fulfilled.match(action)) {
         setSummary(action.payload.summary);
+      } else {
+        setSummaryError(action.payload || 'Failed to generate summary. Please try again.');
       }
-    } catch (err) {
-      // summary generation failed silently
+    } catch {
+      setSummaryError('Failed to generate summary. Please try again.');
     } finally {
       setLoadingSummary(false);
     }
@@ -84,6 +88,12 @@ export default function ThreadCard({ thread, goBack }) {
               </Button>
               <BookmarkButton threadId={thread._id} />
             </div>
+
+            {summaryError && (
+              <Alert variant="danger" className="mt-3 mb-0 py-2" dismissible onClose={() => setSummaryError('')}>
+                {summaryError}
+              </Alert>
+            )}
 
             {/* AI Summary display */}
             {summary && <ThreadSummary summary={summary} />}
