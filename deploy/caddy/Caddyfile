@@ -1,0 +1,22 @@
+# Single public hostname. Caddy obtains and renews the Let's Encrypt
+# certificate automatically (needs ports 80 and 443 reachable) and
+# redirects HTTP -> HTTPS.
+apiserver.proveedoradehospitales.com.mx {
+	encode zstd gzip
+
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options "nosniff"
+		-Server
+	}
+
+	# API -> backend container (same origin as the frontend, so no CORS needed)
+	handle /api/* {
+		reverse_proxy threadhive-backend:3000
+	}
+
+	# Everything else -> frontend (nginx) container
+	handle {
+		reverse_proxy threadhive-frontend:5143
+	}
+}

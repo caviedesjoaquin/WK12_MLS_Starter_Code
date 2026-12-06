@@ -7,7 +7,8 @@ StartLimitIntervalSec=0
 [Container]
 ContainerName=threadhive-frontend
 Image=localhost/threadhive-frontend:latest
-PublishPort=5143:5143
+# No published port: only reachable by Caddy over the private network
+Network=threadhive.network
 
 [Service]
 Restart=always

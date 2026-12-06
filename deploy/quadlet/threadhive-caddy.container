@@ -1,0 +1,25 @@
+[Unit]
+Description=Caddy reverse proxy (TLS termination for ThreadHive)
+Wants=network-online.target
+After=network-online.target threadhive-backend.service threadhive-frontend.service
+StartLimitIntervalSec=0
+
+[Container]
+ContainerName=threadhive-caddy
+Image=docker.io/library/caddy:2-alpine
+Network=threadhive.network
+PublishPort=80:80
+PublishPort=443:443
+PublishPort=443:443/udp
+Volume=%h/app/deploy/caddy/Caddyfile:/etc/caddy/Caddyfile:ro
+# Persist certificates/ACME account so restarts don't re-issue (rate limits)
+Volume=caddy_data:/data
+Volume=caddy_config:/config
+
+[Service]
+Restart=always
+RestartSec=5
+TimeoutStartSec=120
+
+[Install]
+WantedBy=default.target

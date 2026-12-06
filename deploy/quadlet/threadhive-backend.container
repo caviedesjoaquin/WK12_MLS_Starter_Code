@@ -8,7 +8,8 @@ StartLimitIntervalSec=0
 [Container]
 ContainerName=threadhive-backend
 Image=localhost/threadhive-backend:latest
-PublishPort=3000:3000
+# No published port: only reachable by Caddy over the private network
+Network=threadhive.network
 # Secrets live outside the image and outside the repo
 EnvironmentFile=%h/threadhive-backend.env
 
